@@ -2,9 +2,11 @@
 - Create engine, which manages connections to PostgersSql.
 - It does not normally open a database connection immediately;
   the connection is established when needed.
+- The Engine is the main interface between SQLAlchemy and your database.
 
 ========== SESSION MAKER ==========
 - This creates a factory for database sesions.
+- Performs database operations within a unit of work.
 EXAMPLE :
     db1 = SessionLocal()
     db2 = SessionLocal()
@@ -17,6 +19,7 @@ These are two separate sessions.
 ========== DECLARATIVE BASE ==========
 - This is parent class for your ORM models.
 - Every model that inherits from Base becomes part of SQLAlchemy's declarative mapping sysytem.
+- An ORM model represents a database table using a python class.
 
 ========== GET_DB() ==========
 - This creates one session for a request and closes it when the dependency finishes.
@@ -26,9 +29,13 @@ Four important concepts:
 - __tablename__ : Specifies the database table name.
 - SQLAlchemy maps the student python class to the students database table.
 - MAPPED : it tells SQLAlchemy that this attributes is mapped to the database.
+- Mapped indicates that a python class attribute is mapped to a database column or relationship.
 - also provides python type information. such as : int, string.
 - mapped_column(): defines the actual database column configuration.
 EXAMPLE:
+name: Mapped[str]
+ - name is an ORM-mapped attribute.
+ - str indicates its python type.
  - String(100): maximum string length 100.
  - primary_key=True: primary key.
  - index=True: create a databaes index.
@@ -36,7 +43,7 @@ EXAMPLE:
 
 ====== Difference between Mapped and mapped_column
 
-Mapped	                                mapped_column()
+        Mapped	                           mapped_column()
 Provides type annotation	        Defines column configuration
 Describes the Python-side type	    Specifies database-side details
 Example: Mapped[int]	            Example: mapped_column(primary_key=True)
