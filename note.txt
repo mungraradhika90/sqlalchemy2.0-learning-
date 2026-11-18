@@ -1,0 +1,68 @@
+=========== CREATE ENGINE ==========
+- Create engine, which manages connections to PostgersSql.
+- It does not normally open a database connection immediately;
+  the connection is established when needed.
+
+========== SESSION MAKER ==========
+- This creates a factory for database sesions.
+EXAMPLE :
+    db1 = SessionLocal()
+    db2 = SessionLocal()
+
+These are two separate sessions.
+- bind=engine : Connect session to this Engine.
+- autoflush=False : Don't automatically flush pending ORM changes before queries.
+- expire_on_commit=False : Keep loaded object attributes available after commit,rather than expiring them.
+
+========== DECLARATIVE BASE ==========
+- This is parent class for your ORM models.
+- Every model that inherits from Base becomes part of SQLAlchemy's declarative mapping sysytem.
+
+========== GET_DB() ==========
+- This creates one session for a request and closes it when the dependency finishes.
+- This is the same database dependency you learned in FastAPI DI.
+
+Four important concepts:
+- __tablename__ : Specifies the database table name.
+- SQLAlchemy maps the student python class to the students database table.
+- MAPPED : it tells SQLAlchemy that this attributes is mapped to the database.
+- also provides python type information. such as : int, string.
+- mapped_column(): defines the actual database column configuration.
+EXAMPLE:
+ - String(100): maximum string length 100.
+ - primary_key=True: primary key.
+ - index=True: create a databaes index.
+ - nullable=False: column cannot contain SQL NULL.
+
+====== Difference between Mapped and mapped_column
+
+Mapped	                                mapped_column()
+Provides type annotation	        Defines column configuration
+Describes the Python-side type	    Specifies database-side details
+Example: Mapped[int]	            Example: mapped_column(primary_key=True)
+
+========== Let's understand the Session lifecycle ==========
+1.Create Session
+db = SessionLocal()
+
+2.Perform operations
+add(), execute(), delete()
+
+3.Commit or rollback
+Save or cancel transaction changes
+
+4.Close Session
+db.close()
+
+======== Important Session methods ========
+Method	                            Purpose
+db.add(obj)	            Add an object to the Session
+db.add_all([...])	    Add multiple objects
+db.execute(stmt)	    Execute a SQL statement
+db.scalars(stmt)	    Get scalar results, commonly ORM objects
+db.commit()	            Commit the current transaction
+db.rollback()	        Roll back the current transaction
+db.refresh(obj)	        Reload an object from the database
+db.delete(obj)	        Mark an object for deletion
+db.flush()	            Send pending changes to the database without committing
+db.close()	            Close the Session and release its resources
