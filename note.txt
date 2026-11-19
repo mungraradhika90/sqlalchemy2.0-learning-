@@ -73,3 +73,135 @@ db.refresh(obj)	        Reload an object from the database
 db.delete(obj)	        Mark an object for deletion
 db.flush()	            Send pending changes to the database without committing
 db.close()	            Close the Session and release its resources
+
+========== Filtering, Ordering, Offset/Limit, and Func.count() ==========
+- These are essential when building real world APIs.
+- we will use SQLAlchemy's select() statement.
+
+stmt = select(Student).where(Student.age > 18)
+student = db.scalars(stmt).all()
+
+stmt = select(Student).where(
+  Student.age > 18,
+  Student.course == "python"
+)
+
+students = db.scalars(stmt).all()
+
+from sqlalchemy import or_
+ stmt = select(Student).where(
+    or_(
+      Student.course == "python",
+      Student.course == "Java"
+    )
+ )
+
+ students = db.scalars(stmt).all()
+
+ stmt = select(Student).order_by(Student.age.asc())
+ students = db.scalars(stmt).all()
+
+=> Pagination with offset() and limit()
+- Suppose your database contains 100 students.
+- you don't want to return 100 records at once.
+Instead, you want 10 student per page.
+- limit(10) means return a maximum of 10 records.
+- offset(10) means skip the first 10 records.
+
+stmt = select(Student).offset(10).limit(10)
+student = db.scalars(stmt).all()  [pagination mate]
+
+- This retrives records 11-20 (assuming a stable ordering).
+
+---- Calculate offset dynamically ----
+
+page = 2
+limit = 10
+
+offset = (page -1 ) * limit
+
+stmt = (
+  select(Student)
+  .order_by(Student.id.asc())
+  .offset(offset)
+  .limit(limit)
+)
+
+students = db.scalars(stmt).all()
+
+- Using order_by is impoertant so pagination has a predictable order.
+
+==== Counting records with func.count() ====
+ from sqlalchemy import func, select
+ 
+ stmt = select (func.count()).select_from(Student)
+ total_students = db.scalars(stmt)
+ print(total_students)
+
+ ==== Count with filter ====
+
+ stmt = (
+    select(func.count())
+    .select_from(Student)
+    .where(Student.age > 18)
+ )
+
+ total = db.scalar(stmt)
+
+========== ORM MODEL ==========
+- SQLAlchemy ORM Models defines database tables and columns.
+
+===> difference between Orm model and Pydantic schema
+
+       ORM model                    Pydantic schema
+ Defines database structure      Defines API data
+                                 structure
+ Uses SQLAlchemy                 Uses Pydantic
+ Defines columns                 Defines fields
+ Handles database relationships  Handles validation and
+                                 serialization 
+ Used fro CRUD operations        Used for request and 
+                                 response validation
+ Example: Student                Example: StudentCreate
+
+ ========== Depends ==========
+
+- Depends() is a FASTAPI function used to declare a dependency.
+- Syntax :
+    parameter = Depends(dependency_function)
+
+==> Why is dependency injection useful?
+There are three major benefits:
+1.Reusability
+2.Separation of concerns
+3.Testability
+
+1.Reusability :
+- Reusability means writing code once and using it in multiple places.
+
+2.Separation of concerns :
+- Separation od concerns means keeping different responsibilities in different places.
+
+Consider an application that needs to:
+- Connect to PostgerSql.
+- Authenticate users.
+- Check admin permissions.
+- handle student records.
+
+- This makes the project easier to maintain and debug.
+
+3.Teatability :
+- Testability means making it easier to test your application without depending on real external resources.
+- Suppose your endpoint uses PostgreSQL.
+- For testing,you might want to use a separate test database instead of your production database.
+- Without DI,you may need to modify endpoint code to change the database connection.
+- With DI,you can replace the dependency.
+
+==> What is dependency injection and why do we use it in FastAPI?
+- "Dependency Injection is a design pattern in which required 
+  resources or services are provided to a function instead
+  of creating them inside that function. FastAPI provides
+  Depends() to implement dependency injection.It improves
+  code reusability, separation of concerns, and testability.
+  For example,we can use a reusable database dependency to
+  provide a SQLAlchemy Session to multiple endpoints."
