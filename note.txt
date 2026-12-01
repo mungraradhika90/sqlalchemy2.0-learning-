@@ -190,7 +190,7 @@ Consider an application that needs to:
 
 - This makes the project easier to maintain and debug.
 
-3.Teatability :
+3.Testability :
 - Testability means making it easier to test your application without depending on real external resources.
 - Suppose your endpoint uses PostgreSQL.
 - For testing,you might want to use a separate test database instead of your production database.
@@ -205,3 +205,12 @@ Consider an application that needs to:
   code reusability, separation of concerns, and testability.
   For example,we can use a reusable database dependency to
   provide a SQLAlchemy Session to multiple endpoints."
+
+===== Foreign key =====
+- it is connects one table to another table.
+
+--> one-to-many Relationship:
+-  courses: Student's courses.
+- Mapped[list["Course"]] = one student can have multiple courses. 
+- back_populates = "student"= connects the reverse relationship.
+- cascade = deleting a student through the ORM also deletes their related courses.
